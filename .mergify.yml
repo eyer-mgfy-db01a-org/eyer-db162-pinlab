@@ -1,0 +1,38 @@
+queue_rules:
+  - name: db162q
+    queue_conditions:
+      - label=db162-queue
+    merge_conditions:
+      - check-success=db162-gate
+    merge_method: merge
+
+pull_request_rules:
+  - name: db162 classic direct merge
+    conditions:
+      - base=db162-classic
+      - label=db162-merge
+      - check-success=db162-gate
+    actions:
+      merge:
+        method: merge
+  - name: db162 ruleset direct merge
+    conditions:
+      - base=db162-ruleset
+      - label=db162-merge
+      - check-success=db162-gate
+    actions:
+      merge:
+        method: merge
+  - name: db162 queue entry
+    conditions:
+      - label=db162-queue
+    actions:
+      queue:
+        name: db162q
+  - name: db162 ghactions qualified probe
+    conditions:
+      - check-success=@github-actions/db162-gate
+    actions:
+      label:
+        add:
+          - db162-ghactions-matched
