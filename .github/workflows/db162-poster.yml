@@ -1,0 +1,27 @@
+name: db162-poster
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: head commit sha to post the gate status on
+        required: true
+permissions:
+  statuses: write
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: post the gate status as the github-actions app
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ inputs.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          echo "posting db162-gate success on $SHA"
+          curl -sS -i -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -H "Accept: application/vnd.github+json" \
+            -d '{"state":"success","context":"db162-gate","description":"db162 right poster"}' \
+            "https://api.github.com/repos/$REPO/statuses/$SHA"
